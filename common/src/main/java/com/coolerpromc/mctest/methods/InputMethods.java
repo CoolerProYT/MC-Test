@@ -230,7 +230,7 @@ public final class InputMethods {
         Screen before = mc.gui.screen();
         long handle = mc.getWindow().handle();
         int keycode = SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) mods, false);
-        KeyEvent event = new KeyEvent(scancode, keycode, mods);
+        KeyEvent event = new KeyEvent(scancode, keycode, mods, false);
         // "press" keeps the key down (for hasShiftDown()-style polling) until a matching "release".
         HeldKeys.withModifiers(mods, () -> {
             if (!action.equals("release")) {

@@ -28,7 +28,7 @@ public final class PlayerControl {
         if (pitchToo) {
             double dy = target.y - eye.y;
             float wantPitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
-            p.setXRot(Mth.approachDegrees(p.getXRot(), Mth.clamp(wantPitch, -90f, 90f), TURN_SPEED));
+            p.setXRot(Mth.approachDegrees(p.getXRot(), Math.clamp(wantPitch, -90f, 90f), TURN_SPEED));
         } else {
             // Look roughly where you're walking, slightly down, as players do.
             p.setXRot(Mth.approachDegrees(p.getXRot(), 10f, TURN_SPEED / 2));

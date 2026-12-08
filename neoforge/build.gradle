@@ -3,6 +3,19 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+// TEMPORARY: NeoForge for 26.4 is only published from PR #3748 (https://github.com/neoforged/NeoForge/pull/3748).
+// Remove this repository once a 26.4 build is on maven.neoforged.net.
+repositories {
+    maven {
+        name = 'Maven for PR #3748'
+        url = 'https://prmaven.neoforged.net/NeoForge/pr3748'
+        content {
+            includeModule('net.neoforged', 'neoforge')
+            includeModule('net.neoforged', 'testframework')
+        }
+    }
+}
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists

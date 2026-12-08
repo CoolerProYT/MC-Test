@@ -73,7 +73,7 @@ public final class ScreenInspector {
         String className = displayClassName(listener.getClass());
         String text = text(listener);
         boolean active = !(listener instanceof AbstractWidget w) || w.isActive();
-        boolean visible = (!(listener instanceof AbstractWidget w) || w.visible)
+        boolean visible = (!(listener instanceof AbstractWidget w) || w.isVisible())
                 && layout.getWidth() > 0 && layout.getHeight() > 0
                 && clip.containsPoint(layout.getX() + layout.getWidth() / 2, layout.getY() + layout.getHeight() / 2);
         String id = index + ":" + className + ":" + idText(text);
