@@ -1,7 +1,7 @@
 // Keeps the MCTest versions shown in the docs in sync with what is published on the Maven repository.
 //
 // - Finds every published mod artifact (mctest-<loader>-<minecraft version>) through the repository's
-//   Reposilite API, so new Minecraft versions and loaders (backports) show up without changing this script.
+//   public release directory, so new Minecraft versions show up without changing this script.
 // - Rewrites the version table (artifact:version per Minecraft version and loader) between <!-- mctest-versions:start --> and <!-- mctest-versions:end -->.
 // - Rewrites the version in dependency snippets such as
 //   localRuntime("com.coolerpromc.mctest:mctest-fabric-${minecraft_version}:26.3.0.2") to the latest release for
@@ -15,9 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = 'https://maven.coolerpromc.com';
-const REPO_NAME = 'releases';
-const GROUP_PATH = 'com/coolerpromc/mctest';
+const RELEASE_DIR = 'https://maven.coolerpromc.com/releases/com/coolerpromc/mctest/';
 const FILES = [
   'README.md',
   'mcp/README.md',
@@ -28,8 +26,8 @@ const LOADERS = ['fabric', 'neoforge', 'forge'];
 const LOADER_NAMES = { fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge' };
 const check = process.argv.includes('--check');
 
-async function get(url, accept) {
-  const res = await fetch(url, { headers: accept ? { Accept: accept } : {} });
+async function get(url) {
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.text();
 }
@@ -46,16 +44,27 @@ function compareVersions(a, b) {
   return 0;
 }
 
+function latestRelease(xml) {
+  const release = /<release>([^<]+)<\/release>/.exec(xml)?.[1].trim();
+  if (release) return release;
+
+  const latest = /<latest>([^<]+)<\/latest>/.exec(xml)?.[1].trim();
+  if (latest && !/-snapshot$/i.test(latest)) return latest;
+
+  // The public repository's metadata can contain only a <versions> list.
+  return Array.from(xml.matchAll(/<version>([^<]+)<\/version>/g), ([, version]) => version.trim())
+    .filter((version) => version && !/-snapshot$/i.test(version))
+    .sort((a, b) => compareVersions(b, a))[0];
+}
+
 /** { "<mc version>": { fabric: "26.3.0.3", neoforge: "26.3.0.3" } } */
 async function publishedVersions() {
-  const listing = JSON.parse(await get(`${REPO}/api/maven/details/${REPO_NAME}/${GROUP_PATH}`, 'application/json'));
+  const listing = await get(RELEASE_DIR);
+  const artifactLink = new RegExp(`\\bhref\\s*=\\s*["'](mctest-(${LOADERS.join('|')})-([\\w.-]+))/["']`, 'g');
   const result = {};
-  for (const { name, type } of listing.files ?? []) {
-    const m = type === 'DIRECTORY' && new RegExp(`^mctest-(${LOADERS.join('|')})-(.+)$`).exec(name);
-    if (!m) continue; // mctest-common-* is not something users depend on
-    const [, loader, mc] = m;
-    const xml = await get(`${REPO}/${REPO_NAME}/${GROUP_PATH}/${name}/maven-metadata.xml`);
-    const release = /<release>([^<]+)<\/release>/.exec(xml)?.[1] ?? /<latest>([^<]+)<\/latest>/.exec(xml)?.[1];
+  for (const [, name, loader, mc] of listing.matchAll(artifactLink)) {
+    const xml = await get(`${RELEASE_DIR}${name}/maven-metadata.xml`);
+    const release = latestRelease(xml);
     if (release) (result[mc] ??= {})[loader] = release;
   }
   if (!Object.keys(result).length) throw new Error('No mctest artifacts found on the repository');
