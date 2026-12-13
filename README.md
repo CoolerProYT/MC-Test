@@ -34,9 +34,11 @@ Latest releases, updated automatically from the Maven repository. Pick the row f
 <!-- mctest-versions:start -->
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
+| 26.4 | `mctest-fabric-26.4:26.4.0.1` | `mctest-neoforge-26.4:26.4.0.1` |
 | 26.3 | `mctest-fabric-26.3:26.3.0.4` | `mctest-neoforge-26.3:26.3.0.4` |
 | 26.2 | `mctest-fabric-26.2:26.2.0.2` | `mctest-neoforge-26.2:26.2.0.2` |
 | 26.1.2 | `mctest-fabric-26.1.2:26.1.2.2` | `mctest-neoforge-26.1.2:26.1.2.2` |
+| 1.21.1 | `mctest-fabric-1.21.1:1.21.1.1` | `mctest-neoforge-1.21.1:1.21.1.1` |
 <!-- mctest-versions:end -->
 
 The snippets below are for 26.3. For another Minecraft version, replace the artifact and version with the
